@@ -1,0 +1,174 @@
+<div class="movie-list-container">
+
+  <!-- Animated Hero Banner with clapperboard background -->
+  <div class="hero-banner film-bg-anim">
+    <!-- Animated floating clapperboards -->
+    <div class="clap-bg">
+      <div class="clap-item c1"><img src="assets/clapper.svg" alt=""></div>
+      <div class="clap-item c2"><img src="assets/clapper.svg" alt=""></div>
+      <div class="clap-item c3"><img src="assets/clapper.svg" alt=""></div>
+      <div class="clap-item c4"><img src="assets/clapper.svg" alt=""></div>
+      <div class="clap-item c5"><img src="assets/clapper.svg" alt=""></div>
+    </div>
+    <!-- Film strip decoration -->
+    <div class="film-strip top"></div>
+    <div class="film-strip bottom"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">🎬 Now Showing</div>
+      <h1 class="hero-title">Welcome to <span class="brand-highlight">CineMax</span></h1>
+      <p class="hero-subtitle">Book tickets for the hottest movies in Telugu, Tamil, Malayalam, Kannada, Hindi & English</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">{{ filteredMovies.length }}</span><span class="stat-label">Movies</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">3</span><span class="stat-label">Theatres</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">6</span><span class="stat-label">Languages</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filters-container">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search movies, cast...</mat-label>
+        <input matInput [(ngModel)]="searchQuery" (ngModelChange)="applyFilters()" placeholder="e.g. Pushpa, Rajinikanth...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Genre</mat-label>
+        <mat-select [(ngModel)]="selectedGenre" (ngModelChange)="applyFilters()">
+          <mat-option *ngFor="let g of genres" [value]="g">{{ g }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Language</mat-label>
+        <mat-select [(ngModel)]="selectedLanguage" (ngModelChange)="applyFilters()">
+          <mat-option *ngFor="let l of languages" [value]="l">{{ l }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+          <mat-option value="All">All</mat-option>
+          <mat-option value="now_showing">Now Showing</mat-option>
+          <mat-option value="coming_soon">Coming Soon</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button color="warn" (click)="clearFilters()" class="clear-btn">
+        <mat-icon>clear</mat-icon> Clear
+      </button>
+    </div>
+
+    <!-- Language quick-filter pills -->
+    <div class="lang-pills">
+      <span class="lang-pill" *ngFor="let l of ['All','Telugu','Tamil','Malayalam','Kannada','Hindi','English']"
+        [class.active]="selectedLanguage === l"
+        (click)="selectedLanguage = l; applyFilters()">
+        {{ l }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loader-clap">
+      <img src="assets/clapper.svg" width="80" alt="Loading...">
+    </div>
+    <p>Loading movies...</p>
+  </div>
+
+  <!-- Movies Grid -->
+  <div *ngIf="!loading" class="movies-section">
+    <div class="section-header">
+      <h2>{{ filteredMovies.length }} Movies Found</h2>
+    </div>
+
+    <div *ngIf="filteredMovies.length === 0" class="no-results">
+      <mat-icon>sentiment_dissatisfied</mat-icon>
+      <h3>No movies found</h3>
+      <p>Try adjusting your filters</p>
+      <button mat-raised-button color="accent" (click)="clearFilters()">Clear Filters</button>
+    </div>
+
+    <div class="movies-grid">
+      <mat-card *ngFor="let movie of filteredMovies" class="movie-card" [routerLink]="['/movie', movie.id]">
+
+        <!-- Movie Poster -->
+        <div class="poster-container">
+          <img
+            class="movie-poster-img"
+            [src]="movie.posterUrl"
+            [alt]="movie.title"
+            (error)="onImgError($event)"
+            loading="lazy">
+
+          <!-- Language Badge -->
+          <div class="lang-badge" [ngClass]="'lang-' + movie.language.toLowerCase()">
+            {{ movie.language }}
+          </div>
+
+          <!-- Status Badge -->
+          <div class="status-badge" [ngClass]="movie.status === 'now_showing' ? 'badge-showing' : 'badge-coming'">
+            {{ movie.status === 'now_showing' ? '▶ Now Showing' : '⏰ Coming Soon' }}
+          </div>
+
+          <!-- Rating Badge -->
+          <div class="rating-badge">
+            <mat-icon>star</mat-icon>
+            {{ movie.rating }}
+          </div>
+
+          <!-- Hover Overlay -->
+          <div class="poster-overlay">
+            <button mat-raised-button color="accent" class="overlay-book-btn"
+              [routerLink]="movie.status === 'now_showing' ? ['/showtimes', movie.id] : null"
+              [disabled]="movie.status !== 'now_showing'"
+              (click)="$event.stopPropagation()">
+              <mat-icon>confirmation_number</mat-icon>
+              Book Tickets
+            </button>
+            <button mat-stroked-button class="overlay-detail-btn" [routerLink]="['/movie', movie.id]"
+              (click)="$event.stopPropagation()">
+              <mat-icon>info</mat-icon> Details
+            </button>
+          </div>
+        </div>
+
+        <mat-card-content class="card-content">
+          <h3 class="movie-title" [title]="movie.title">{{ movie.title }}</h3>
+
+          <div class="movie-meta">
+            <span class="duration">
+              <mat-icon>schedule</mat-icon>
+              {{ movie.duration | duration }}
+            </span>
+            <span class="rating-star">
+              <mat-icon>star</mat-icon>
+              {{ movie.rating }}/10
+            </span>
+          </div>
+
+          <div class="genre-chips">
+            <span class="genre-chip" *ngFor="let g of movie.genre.slice(0, 2)">{{ g }}</span>
+          </div>
+
+          <div class="price-row">
+            <span class="price">From ₹{{ movie.price }}</span>
+            <button mat-raised-button color="accent" class="book-btn"
+              [routerLink]="movie.status === 'now_showing' ? ['/showtimes', movie.id] : null"
+              [disabled]="movie.status !== 'now_showing'"
+              (click)="$event.stopPropagation()">
+              {{ movie.status === 'now_showing' ? 'Book' : 'Soon' }}
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="showtime-container">
+  <div *ngIf="loading" class="loading-box">
+    <mat-spinner diameter="60" color="accent"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && movie">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <a routerLink="/movies" class="back-link">
+          <mat-icon>arrow_back</mat-icon> Back to Movies
+        </a>
+        <div class="movie-summary">
+          <div class="movie-icon"><mat-icon>movie</mat-icon></div>
+          <div>
+            <h1>{{ movie.title }}</h1>
+            <div class="movie-meta">
+              <span><mat-icon>star</mat-icon> {{ movie.rating }}/10</span>
+              <span><mat-icon>language</mat-icon> {{ movie.language }}</span>
+              <span><mat-icon>schedule</mat-icon> {{ movie.duration }} min</span>
+            </div>
+          </div>
+        </div>
+        <h2 class="section-title">
+          <mat-icon>schedule</mat-icon> Available Showtimes
+        </h2>
+      </div>
+    </div>
+
+    <!-- No showtimes -->
+    <div *ngIf="showtimeGroups.length === 0" class="no-results">
+      <mat-icon>event_busy</mat-icon>
+      <h3>No showtimes available</h3>
+      <button mat-raised-button color="accent" routerLink="/movies">Back to Movies</button>
+    </div>
+
+    <!-- Theatre Groups -->
+    <div class="theatre-groups">
+      <mat-card *ngFor="let group of showtimeGroups" class="theatre-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar [class.premium-icon]="group.theatre.isPremium">theaters</mat-icon>
+          <mat-card-title>
+            {{ group.theatre.name }}
+            <span *ngIf="group.theatre.isPremium" class="premium-badge">PREMIUM</span>
+          </mat-card-title>
+          <mat-card-subtitle>
+            <mat-icon>location_on</mat-icon> {{ group.theatre.location }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <!-- Facilities -->
+          <div class="facilities">
+            <span class="facility-chip" *ngFor="let f of group.theatre.facilities">{{ f }}</span>
+          </div>
+
+          <!-- Showtimes Table -->
+          <div class="showtimes-grid">
+            <div *ngFor="let st of group.showtimes" class="showtime-card"
+              [class.soldout]="st.availableSeats === 0"
+              (click)="selectShowtime(st, group.theatre)">
+              <div class="show-time">{{ st.time }}</div>
+              <div class="show-format">{{ st.format }}</div>
+              <div class="show-seats" [ngClass]="getAvailabilityClass(st.availableSeats, st.totalSeats)">
+                <mat-icon>event_seat</mat-icon>
+                <span *ngIf="st.availableSeats > 0">{{ st.availableSeats }} seats</span>
+                <span *ngIf="st.availableSeats === 0">Sold Out</span>
+              </div>
+              <div class="show-price">₹{{ st.price }}</div>
+              <button mat-raised-button color="accent" class="select-btn"
+                [disabled]="st.availableSeats === 0">
+                {{ st.availableSeats > 0 ? 'Select' : 'Sold Out' }}
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

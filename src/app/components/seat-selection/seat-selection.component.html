@@ -1,0 +1,127 @@
+<div class="seat-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="movie-info" *ngIf="currentBooking.movie">
+        <h1>Select Seats</h1>
+        <p>{{ currentBooking.movie?.title }} • {{ currentBooking.showtime?.time }} • {{ currentBooking.theatre?.name }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="seat-layout-section">
+    <!-- Screen -->
+    <div class="screen-section">
+      <div class="screen">
+        <span>SCREEN</span>
+      </div>
+      <p class="screen-label">All eyes this way please!</p>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-box available"></div>
+        <span>Available</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box selected"></div>
+        <span>Selected</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box booked"></div>
+        <span>Booked</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box premium"></div>
+        <span>Premium (₹450)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box recliner"></div>
+        <span>Recliner (₹600)</span>
+      </div>
+    </div>
+
+    <!-- Seat Grid -->
+    <div class="seat-grid">
+      <div *ngFor="let row of seatRows" class="seat-row">
+        <span class="row-label">{{ row.row }}</span>
+        <div class="seats">
+          <button *ngFor="let seat of row.seats"
+            class="seat"
+            [ngClass]="{
+              'seat-available': seat.status === 'available',
+              'seat-selected': seat.status === 'selected',
+              'seat-booked': seat.status === 'booked',
+              'seat-premium': seat.type === 'premium' && seat.status !== 'booked',
+              'seat-recliner': seat.type === 'recliner' && seat.status !== 'booked'
+            }"
+            (click)="toggleSeat(seat.id, seat.status)"
+            [disabled]="seat.status === 'booked'"
+            [title]="seat.id + ' - ' + seat.type + ' (₹' + seat.price + ')'">
+            {{ seat.number }}
+          </button>
+        </div>
+        <span class="row-label">{{ row.row }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Panel -->
+  <div class="booking-panel" *ngIf="currentBooking.movie">
+    <div class="panel-content">
+      <h2>Booking Details</h2>
+
+      <!-- Selected Seats -->
+      <div class="selected-summary">
+        <div class="seat-chips">
+          <span class="seat-chip" *ngFor="let s of selectedSeats">{{ s }}</span>
+          <span *ngIf="selectedSeats.length === 0" class="no-seats">No seats selected</span>
+        </div>
+        <div class="total-amount" *ngIf="selectedSeats.length > 0">
+          Total: <strong>₹{{ totalAmount | number }}</strong>
+          <span class="seat-count">({{ selectedSeats.length }} seats)</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Booking Form -->
+      <form [formGroup]="bookingForm" class="booking-form">
+        <h3>Contact Details</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="name" placeholder="Enter your name">
+          <mat-icon matSuffix>person</mat-icon>
+          <mat-error *ngIf="bookingForm.get('name')?.hasError('required')">Name is required</mat-error>
+          <mat-error *ngIf="bookingForm.get('name')?.hasError('minlength')">Minimum 2 characters</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input matInput formControlName="email" placeholder="your@email.com" type="email">
+          <mat-icon matSuffix>email</mat-icon>
+          <mat-error *ngIf="bookingForm.get('email')?.hasError('required')">Email is required</mat-error>
+          <mat-error *ngIf="bookingForm.get('email')?.hasError('email')">Enter a valid email</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Mobile Number</mat-label>
+          <input matInput formControlName="phone" placeholder="10-digit mobile number">
+          <mat-icon matSuffix>phone</mat-icon>
+          <mat-error *ngIf="bookingForm.get('phone')?.hasError('required')">Phone is required</mat-error>
+          <mat-error *ngIf="bookingForm.get('phone')?.hasError('pattern')">Enter valid 10-digit Indian mobile number</mat-error>
+        </mat-form-field>
+      </form>
+
+      <button mat-raised-button color="accent" class="confirm-btn"
+        (click)="proceedToBooking()"
+        [disabled]="selectedSeats.length === 0 || submitting">
+        <mat-spinner *ngIf="submitting" diameter="20" color="accent"></mat-spinner>
+        <mat-icon *ngIf="!submitting">payment</mat-icon>
+        {{ submitting ? 'Processing...' : 'Confirm & Pay ₹' + (totalAmount | number) }}
+      </button>
+    </div>
+  </div>
+</div>

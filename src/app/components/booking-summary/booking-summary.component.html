@@ -1,0 +1,136 @@
+<div class="summary-container">
+  <div class="summary-content" *ngIf="booking?.id; else noBooking">
+    <!-- Success Header -->
+    <div class="success-header">
+      <div class="success-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h1>Booking Confirmed!</h1>
+      <p>Your tickets have been booked successfully.</p>
+      <span class="booking-id">Booking ID: <strong>{{ booking?.id }}</strong></span>
+    </div>
+
+    <!-- Ticket Card -->
+    <mat-card class="ticket-card">
+      <!-- Ticket Header -->
+      <div class="ticket-header">
+        <div class="ticket-brand">
+          <mat-icon>movie</mat-icon>
+          <span>CineMax</span>
+        </div>
+        <div class="ticket-status">
+          <mat-icon>confirmation_number</mat-icon>
+          CONFIRMED
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <!-- Movie Details -->
+        <div class="ticket-section">
+          <h2 class="movie-name">{{ booking?.movie?.title }}</h2>
+          <div class="movie-meta">
+            <span *ngFor="let g of booking?.movie?.genre" class="genre-tag">{{ g }}</span>
+          </div>
+        </div>
+
+        <div class="ticket-divider">
+          <div class="circle left"></div>
+          <div class="dashed-line"></div>
+          <div class="circle right"></div>
+        </div>
+
+        <!-- Show Details -->
+        <div class="detail-grid">
+          <div class="detail-item">
+            <mat-icon>theaters</mat-icon>
+            <div>
+              <span class="label">Theatre</span>
+              <span class="value">{{ booking?.theatre?.name }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>location_on</mat-icon>
+            <div>
+              <span class="label">Location</span>
+              <span class="value">{{ booking?.theatre?.location }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>schedule</mat-icon>
+            <div>
+              <span class="label">Show Time</span>
+              <span class="value">{{ booking?.showtime?.time }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>calendar_today</mat-icon>
+            <div>
+              <span class="label">Date</span>
+              <span class="value">{{ booking?.bookingDate | date: 'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>movie_filter</mat-icon>
+            <div>
+              <span class="label">Format</span>
+              <span class="value">{{ booking?.showtime?.format }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon>event_seat</mat-icon>
+            <div>
+              <span class="label">Seats</span>
+              <span class="value seats-value">{{ booking?.seats?.join(', ') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-divider">
+          <div class="circle left"></div>
+          <div class="dashed-line"></div>
+          <div class="circle right"></div>
+        </div>
+
+        <!-- Total -->
+        <div class="total-section">
+          <div class="total-row">
+            <span>{{ booking?.seats?.length }} Tickets</span>
+            <span>₹{{ booking?.totalAmount | number }}</span>
+          </div>
+          <div class="total-row final">
+            <span>Total Paid</span>
+            <span class="total-amount">₹{{ booking?.totalAmount | number }}</span>
+          </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="payment-badge">
+          <mat-icon>payment</mat-icon>
+          Payment {{ booking?.paymentStatus?.toUpperCase() }}
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button mat-raised-button color="accent" (click)="printTicket()" class="print-btn">
+        <mat-icon>print</mat-icon> Print Ticket
+      </button>
+      <button mat-stroked-button routerLink="/my-bookings" class="bookings-btn">
+        <mat-icon>confirmation_number</mat-icon> My Bookings
+      </button>
+      <button mat-stroked-button routerLink="/movies" class="home-btn">
+        <mat-icon>home</mat-icon> Book Another
+      </button>
+    </div>
+  </div>
+
+  <ng-template #noBooking>
+    <div class="no-booking">
+      <mat-icon>confirmation_number</mat-icon>
+      <h2>No Active Booking</h2>
+      <p>It looks like you haven't completed a booking yet.</p>
+      <button mat-raised-button color="accent" routerLink="/movies">Browse Movies</button>
+    </div>
+  </ng-template>
+</div>

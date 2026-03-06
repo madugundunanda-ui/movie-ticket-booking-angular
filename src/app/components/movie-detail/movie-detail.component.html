@@ -1,0 +1,120 @@
+<div class="movie-detail-container" *ngIf="!loading && movie; else loadingTpl">
+
+  <!-- Full-width Banner with movie poster as blurred background -->
+  <div class="movie-banner" [style.background-image]="'url(' + movie.posterUrl + ')'">
+    <div class="banner-blur-bg"></div>
+    <div class="banner-content">
+      <!-- Poster card -->
+      <div class="poster-box">
+        <img class="poster-img" [src]="movie.posterUrl" [alt]="movie.title" (error)="onImgError($event)">
+        <div class="poster-fallback" style="display:none">
+          <mat-icon>movie</mat-icon>
+        </div>
+      </div>
+
+      <div class="movie-info">
+        <div class="breadcrumb">
+          <a routerLink="/movies">Movies</a> /
+          <span class="lang-tag lang-{{ movie.language.toLowerCase() }}">{{ movie.language }}</span>
+          / <span>{{ movie.title }}</span>
+        </div>
+
+        <h1 class="movie-title">{{ movie.title }}</h1>
+
+        <div class="movie-badges">
+          <span class="badge-rating"><mat-icon>star</mat-icon> {{ movie.rating }}/10</span>
+          <span class="badge-duration"><mat-icon>schedule</mat-icon> {{ movie.duration | duration }}</span>
+          <span class="badge-lang"><mat-icon>language</mat-icon> {{ movie.language }}</span>
+          <span class="badge-status" [ngClass]="movie.status === 'now_showing' ? 'status-green' : 'status-orange'">
+            {{ movie.status === 'now_showing' ? '▶ Now Showing' : '⏰ Coming Soon' }}
+          </span>
+        </div>
+
+        <div class="genre-list">
+          <span class="genre-tag" *ngFor="let g of movie.genre">{{ g }}</span>
+        </div>
+
+        <p class="movie-desc">{{ movie.description }}</p>
+
+        <div class="action-btns">
+          <button mat-raised-button color="accent" class="book-btn"
+            [routerLink]="['/showtimes', movie.id]"
+            [disabled]="movie.status !== 'now_showing'">
+            <mat-icon>confirmation_number</mat-icon>
+            {{ movie.status === 'now_showing' ? 'Book Tickets' : 'Coming Soon' }}
+          </button>
+          <button mat-stroked-button class="back-btn" routerLink="/movies">
+            <mat-icon>arrow_back</mat-icon> Back to Movies
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Section -->
+  <div class="details-section">
+    <div class="detail-grid">
+      <!-- Cast -->
+      <mat-card class="detail-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>people</mat-icon>
+          <mat-card-title>Cast</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="cast-list">
+            <div class="cast-item" *ngFor="let actor of movie.cast">
+              <div class="cast-avatar">{{ actor.charAt(0) }}</div>
+              <span>{{ actor }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Details -->
+      <mat-card class="detail-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>info</mat-icon>
+          <mat-card-title>Movie Details</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-row">
+            <span class="detail-label">Director</span>
+            <span class="detail-value">{{ movie.director }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Release Date</span>
+            <span class="detail-value">{{ movie.releaseDate | date: 'dd MMM yyyy' }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Duration</span>
+            <span class="detail-value">{{ movie.duration | duration }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Language</span>
+            <span class="detail-value">{{ movie.language }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Genre</span>
+            <span class="detail-value">{{ movie.genre.join(', ') }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Starting Price</span>
+            <span class="detail-value price-tag">₹{{ movie.price }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="loading-box">
+    <mat-spinner diameter="60" color="accent"></mat-spinner>
+    <p *ngIf="!loading">Movie not found.</p>
+  </div>
+</ng-template>

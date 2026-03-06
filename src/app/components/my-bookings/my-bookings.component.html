@@ -1,0 +1,93 @@
+<div class="bookings-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1><mat-icon>confirmation_number</mat-icon> My Bookings</h1>
+      <p>View and manage all your movie bookings</p>
+    </div>
+  </div>
+
+  <div class="bookings-content">
+    <div *ngIf="loading" class="loading-box">
+      <mat-spinner diameter="60" color="accent"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && bookings.length === 0" class="empty-state">
+      <mat-icon>movie_filter</mat-icon>
+      <h2>No Bookings Yet</h2>
+      <p>You haven't booked any movies yet. Start exploring!</p>
+      <button mat-raised-button color="accent" routerLink="/movies">
+        <mat-icon>search</mat-icon> Browse Movies
+      </button>
+    </div>
+
+    <div class="bookings-grid" *ngIf="!loading && bookings.length > 0">
+      <mat-card *ngFor="let booking of bookings" class="booking-card"
+        [class.cancelled]="booking.status === 'cancelled'">
+
+        <div class="card-header-row">
+          <div class="booking-id">
+            <mat-icon>confirmation_number</mat-icon>
+            {{ booking.id }}
+          </div>
+          <div class="status-badge" [style.background]="getStatusColor(booking.status) + '22'"
+            [style.border-color]="getStatusColor(booking.status) + '66'"
+            [style.color]="getStatusColor(booking.status)">
+            {{ booking.status | uppercase }}
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="booking-details">
+          <div class="detail-row">
+            <mat-icon>local_movies</mat-icon>
+            <div>
+              <span class="label">Movie</span>
+              <span class="value">Movie #{{ booking.movieId }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <mat-icon>theaters</mat-icon>
+            <div>
+              <span class="label">Theatre</span>
+              <span class="value">Theatre #{{ booking.theatreId }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <mat-icon>event_seat</mat-icon>
+            <div>
+              <span class="label">Seats</span>
+              <span class="value seats">{{ booking.seats.join(', ') }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <mat-icon>calendar_today</mat-icon>
+            <div>
+              <span class="label">Booking Date</span>
+              <span class="value">{{ booking.bookingDate | date: 'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <mat-icon>currency_rupee</mat-icon>
+            <div>
+              <span class="label">Amount Paid</span>
+              <span class="value amount">₹{{ booking.totalAmount | number }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button mat-stroked-button color="warn"
+            (click)="cancelBooking(booking)"
+            [disabled]="booking.status === 'cancelled'">
+            <mat-icon>cancel</mat-icon>
+            {{ booking.status === 'cancelled' ? 'Cancelled' : 'Cancel Booking' }}
+          </button>
+          <button mat-stroked-button routerLink="/movies">
+            <mat-icon>movie</mat-icon> Book Again
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

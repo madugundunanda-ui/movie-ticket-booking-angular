@@ -1,0 +1,226 @@
+.seat-container {
+  min-height: 100vh;
+  background: #0a0a1a;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #0f0f23, #1a1a3e);
+  padding: 24px;
+  border-bottom: 1px solid rgba(233,69,96,0.3);
+
+  .header-content { max-width: 1400px; margin: 0 auto; }
+
+  h1 { font-size: 1.8rem; font-weight: 800; margin: 0 0 6px; }
+  p { color: rgba(255,255,255,0.6); margin: 0; }
+}
+
+.seat-layout-section {
+  flex: 1;
+  padding: 32px 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.screen-section {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .screen {
+    background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+    border-radius: 4px 4px 50% 50% / 4px 4px 20px 20px;
+    padding: 12px 80px;
+    display: inline-block;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    box-shadow: 0 0 40px rgba(255,255,255,0.1);
+    border-bottom: 2px solid rgba(255,255,255,0.3);
+  }
+
+  .screen-label {
+    color: rgba(255,255,255,0.3);
+    font-size: 0.75rem;
+    margin-top: 8px;
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.6);
+
+    .legend-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+
+      &.available { background: #1e3a5f; border: 1px solid #4488cc; }
+      &.selected { background: #e94560; border: 1px solid #ff6b9d; }
+      &.booked { background: #333; border: 1px solid #555; }
+      &.premium { background: #3a2a5c; border: 1px solid #9c6dff; }
+      &.recliner { background: #1a3a2a; border: 1px solid #4caf50; }
+    }
+  }
+}
+
+.seat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .seat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .row-label {
+      width: 24px;
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.8rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .seats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}
+
+.seat {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px 6px 4px 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  color: rgba(255,255,255,0.7);
+
+  &.seat-available {
+    background: #1e3a5f;
+    border: 1px solid #4488cc;
+    &:hover { background: #2a4f80; transform: scale(1.1); }
+  }
+
+  &.seat-selected {
+    background: #e94560 !important;
+    border: 1px solid #ff6b9d !important;
+    color: white !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 12px rgba(233,69,96,0.6);
+  }
+
+  &.seat-booked {
+    background: #252525 !important;
+    border: 1px solid #404040 !important;
+    cursor: not-allowed;
+    color: rgba(255,255,255,0.2) !important;
+  }
+
+  &.seat-premium:not(.seat-booked):not(.seat-selected) {
+    background: #3a2a5c;
+    border: 1px solid #9c6dff;
+    color: #c77dff;
+  }
+
+  &.seat-recliner:not(.seat-booked):not(.seat-selected) {
+    background: #1a3a2a;
+    border: 1px solid #4caf50;
+    color: #4caf50;
+    width: 36px;
+    height: 36px;
+    font-size: 0.7rem;
+  }
+}
+
+.booking-panel {
+  background: #111128;
+  border-top: 2px solid rgba(233,69,96,0.3);
+  padding: 32px 24px;
+
+  .panel-content {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 20px; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 16px 0 12px; color: rgba(255,255,255,0.7); }
+
+  .selected-summary {
+    margin-bottom: 20px;
+
+    .seat-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+
+      .seat-chip {
+        background: rgba(233,69,96,0.15);
+        border: 1px solid rgba(233,69,96,0.4);
+        color: #e94560;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .no-seats { color: rgba(255,255,255,0.3); font-style: italic; font-size: 0.9rem; }
+    }
+
+    .total-amount {
+      font-size: 1.2rem;
+      color: rgba(255,255,255,0.8);
+
+      strong { color: #4caf50; font-size: 1.4rem; }
+      .seat-count { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-left: 8px; }
+    }
+  }
+
+  .booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .full-width { width: 100%; }
+  }
+
+  .confirm-btn {
+    width: 100%;
+    height: 52px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .seat { width: 26px; height: 26px; font-size: 0.55rem; }
+  .seat.seat-recliner { width: 30px; height: 30px; }
+  .legend { gap: 12px; }
+}
